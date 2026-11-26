@@ -59,7 +59,7 @@ Generate strongly-typed frontend bindings (`types.ts`, `routes.ts`, and `live.ts
 rapide.WithTypeGen() // defaults to resources/js/rapide
 ```
 
-Or generate manually via the Artisan CLI:
+Or generate manually via the Rapide CLI:
 
 ```bash
 go run. gen:ts

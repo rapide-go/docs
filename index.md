@@ -13,7 +13,7 @@ description: Complete feature-by-feature manual for Rapide — the full-stack, z
 - [Installation](./getting-started/installation.md)
 - [Configuration](./getting-started/configuration.md)
 - [Directory Structure](./getting-started/structure.md)
-- [Artisan CLI](./getting-started/cli.md)
+- [Rapide CLI](./getting-started/cli.md)
 
 ## Architecture
 - [Service Container](./architecture/container.md)

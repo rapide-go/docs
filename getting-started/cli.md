@@ -1,9 +1,9 @@
 ---
-title: Artisan CLI
+title: Rapide CLI
 description: Scaffold code, run hot-reload dev servers, manage migrations, and deploy single binaries with the Rapide CLI.
 ---
 
-# Artisan CLI (`rapide`)
+# Rapide CLI (`rapide`)
 
 ## Global Scaffolding & Deploy Commands
 

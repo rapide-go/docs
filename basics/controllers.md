@@ -5,7 +5,7 @@ description: Organize HTTP handlers into clean pointer-receiver controllers with
 
 # Controllers
 
-Generate a controller with the Artisan CLI:
+Generate a controller with the Rapide CLI:
 
 ```bash
 rapide make:controller Post

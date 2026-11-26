@@ -9,7 +9,7 @@
         { "text": "Installation", "link": "/docs/getting-started/installation" },
         { "text": "Configuration", "link": "/docs/getting-started/configuration" },
         { "text": "Directory Structure", "link": "/docs/getting-started/structure" },
-        { "text": "Artisan CLI", "link": "/docs/getting-started/cli" }
+        { "text": "Rapide CLI", "link": "/docs/getting-started/cli" }
       ]
     },
     {
