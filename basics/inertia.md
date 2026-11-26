@@ -73,6 +73,6 @@ inertia.AuthorizeLive("private.team.*", func(c *ctx.Ctx, channel string) bool {
 
 On the frontend, import `connectLiveProps` from the generated `resources/js/rapide/live.ts` to subscribe over native `EventSource` and trigger targeted `router.reload({ only })` refreshes.
 
-## Framework-Agnostic `github.com/rapide-go/inertia-go-go` Contracts
+## Framework-Agnostic `github.com/rapide-go/inertia-go` Contracts
 
-The standalone `github.com/rapide-go/inertia-go-go` package uses `net/http` by default (`WrapRequest`, `Middleware`, `Send`), and also exports optional contracts (`RequestAdapter`, `ResponseAdapter`, `SessionAdapter`, `Logger`) for non-`net/http` frameworks like Fiber/fasthttp.
+The standalone `github.com/rapide-go/inertia-go` package uses `net/http` by default (`WrapRequest`, `Middleware`, `Send`), and also exports optional contracts (`RequestAdapter`, `ResponseAdapter`, `SessionAdapter`, `Logger`) for non-`net/http` frameworks like Fiber/fasthttp.
