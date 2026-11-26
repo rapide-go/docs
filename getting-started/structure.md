@@ -9,7 +9,7 @@ description: Understand Rapide's modern application directory layout.
 
 ```text
 ├── docs/       # Feature-by-feature Rapide documentation manual
-├── inertia/    # Standalone Inertia.js v3 Go library (github.com/rapide-go/inertia)
+├── inertia/    # Standalone Inertia.js v3 Go library (github.com/rapide-go/inertia-go-go)
 ├── rapide/     # Zero-dependency Go 1.27 core framework (github.com/rapide-go/rapide)
 ├── starter/    # Full-stack Inertia + Svelte 5 + SQLite reference app
 ├── watch/      # Real-time observability dashboard (github.com/rapide-go/watch)
