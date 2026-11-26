@@ -1,0 +1,75 @@
+{
+  "title": "Rapide Documentation",
+  "version": "1.0",
+  "sidebar": [
+    {
+      "text": "Getting Started",
+      "items": [
+        { "text": "Overview", "link": "/docs/" },
+        { "text": "Installation", "link": "/docs/getting-started/installation" },
+        { "text": "Configuration", "link": "/docs/getting-started/configuration" },
+        { "text": "Directory Structure", "link": "/docs/getting-started/structure" },
+        { "text": "Artisan CLI", "link": "/docs/getting-started/cli" }
+      ]
+    },
+    {
+      "text": "Architecture",
+      "items": [
+        { "text": "Service Container", "link": "/docs/architecture/container" },
+        { "text": "Service Providers", "link": "/docs/architecture/providers" },
+        { "text": "Application Lifecycle", "link": "/docs/architecture/lifecycle" }
+      ]
+    },
+    {
+      "text": "The Basics",
+      "items": [
+        { "text": "Routing", "link": "/docs/basics/routing" },
+        { "text": "Controllers", "link": "/docs/basics/controllers" },
+        { "text": "Middleware", "link": "/docs/basics/middleware" },
+        { "text": "Requests & Validation", "link": "/docs/basics/requests-and-validation" },
+        { "text": "Responses & Resources", "link": "/docs/basics/responses-and-resources" },
+        { "text": "Views & Vite", "link": "/docs/basics/views-and-vite" },
+        { "text": "Inertia.js v3", "link": "/docs/basics/inertia" }
+      ]
+    },
+    {
+      "text": "Database & ORM",
+      "items": [
+        { "text": "Getting Started", "link": "/docs/database/getting-started" },
+        { "text": "Models & Observers", "link": "/docs/database/models-and-observers" },
+        { "text": "Query Builder", "link": "/docs/database/query-builder" },
+        { "text": "Relationships & Eager Loading", "link": "/docs/database/relationships" },
+        { "text": "Migrations", "link": "/docs/database/migrations" },
+        { "text": "Factories & Seeding", "link": "/docs/database/factories-and-seeding" }
+      ]
+    },
+    {
+      "text": "Security & Auth",
+      "items": [
+        { "text": "Authentication", "link": "/docs/security/authentication" },
+        { "text": "Sanctum (API Tokens)", "link": "/docs/security/sanctum" },
+        { "text": "Socialite (OAuth2)", "link": "/docs/security/socialite" },
+        { "text": "Authorization (Gates)", "link": "/docs/security/authorization" },
+        { "text": "Encryption & Hashing", "link": "/docs/security/encryption-and-hashing" },
+        { "text": "Production Hardening", "link": "/docs/security/hardening" }
+      ]
+    },
+    {
+      "text": "Digging Deeper",
+      "items": [
+        { "text": "Sessions", "link": "/docs/deeper/sessions" },
+        { "text": "Cache", "link": "/docs/deeper/cache" },
+        { "text": "File Storage", "link": "/docs/deeper/storage" },
+        { "text": "Queues, Chains & Batches", "link": "/docs/deeper/queues" },
+        { "text": "Task Scheduling", "link": "/docs/deeper/scheduling" },
+        { "text": "Mail", "link": "/docs/deeper/mail" },
+        { "text": "Events", "link": "/docs/deeper/events" },
+        { "text": "Broadcasting (SSE)", "link": "/docs/deeper/broadcasting" },
+        { "text": "Localization (i18n)", "link": "/docs/deeper/localization" },
+        { "text": "Logging", "link": "/docs/deeper/logging" },
+        { "text": "Testing & Fakes", "link": "/docs/deeper/testing" },
+        { "text": "Deployment", "link": "/docs/deeper/deployment" }
+      ]
+    }
+  ]
+}
