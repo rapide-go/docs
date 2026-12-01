@@ -1,29 +1,20 @@
 ---
 title: Localization (i18n)
-description: Multi-locale JSON dictionaries, parameter interpolation, pluralization, and automatic locale detection middleware.
+description: Context-aware locale detection middleware and Translator.
 ---
 
-# Localization (`lang/`)
-
-## Loading Dictionaries
-
-Override `lang.Provider` in `bootstrap/providers.go` to load `<locale>.json` files from an `embed.FS`:
+# Localization (i18n)
 
 ```go
-lang.Provider{
-    FS:  resources.LangFS,
-    Dir: "lang",
-}
+tr := lang.New("en")
+tr.LoadMap("en", map[string]string{"welcome": "Welcome, :name!"})
+tr.LoadMap("fr", map[string]string{"welcome": "Bienvenue, :name!"})
+
+r.Use(lang.Middleware("en"))
+r.Get("/greet", func(w http.ResponseWriter, r *http.Request) error {
+	msg := tr.T(r.Context(), "welcome", map[string]any{"name": "Ada"})
+	return rapide.Text(w, http.StatusOK, msg)
+})
 ```
 
-## Translating & Pluralizing
-
-`middleware.WebDefaults(...)` automatically attaches `lang.Middleware("")`, detecting locale from `?lang=`, `X-Locale`, or `Accept-Language` (falling back to `app.locale`):
-
-```go
-// :param interpolation:
-msg := lang.T(c, "welcome", map[string]any{"name": "Ada"})
-
-// Pluralization ("no apples|one apple|:count apples"):
-label := lang.Default().Choice(lang.Locale(c), "apples", 5) // "5 apples"
-```
+`lang.Middleware` inspects `?lang=`, `X-Locale`, and `Accept-Language` and stores the normalized locale in `r.Context()`.

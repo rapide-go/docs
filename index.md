@@ -1,11 +1,11 @@
 ---
 title: Rapide Documentation
-description: Complete feature-by-feature manual for Rapide — the full-stack, zero-dependency Go 1.27 web framework inspired by Laravel.
+description: Complete manual for Rapide — an idiomatic, zero-dependency Go 1.27 full-stack web framework.
 ---
 
 # Rapide Documentation
 
-**Expressive DX. Go 1.27 Generics. Single Binary.**
+**Idiomatic Go 1.27. Batteries Included. Single Binary.**
 
 ---
 
@@ -16,24 +16,21 @@ description: Complete feature-by-feature manual for Rapide — the full-stack, z
 - [Rapide CLI](./getting-started/cli.md)
 
 ## Architecture
-- [Service Container](./architecture/container.md)
-- [Service Providers](./architecture/providers.md)
-- [Application Lifecycle](./architecture/lifecycle.md)
+- [Dependency Injection](./architecture/dependency-injection.md)
+- [Server Lifecycle](./architecture/lifecycle.md)
 
 ## The Basics
 - [Routing](./basics/routing.md)
-- [Controllers](./basics/controllers.md)
+- [Handlers](./basics/controllers.md)
 - [Middleware](./basics/middleware.md)
 - [Requests, Uploads & Validation](./basics/requests-and-validation.md)
 - [Responses, API Resources & OpenAPI](./basics/responses-and-resources.md)
 - [Views & Vite](./basics/views-and-vite.md)
 - [Inertia.js v3](./basics/inertia.md)
 
-## Database & ORM
+## Database & SQL
 - [Database Getting Started](./database/getting-started.md)
-- [Models & Observers](./database/models-and-observers.md)
-- [Generic Query Builder](./database/query-builder.md)
-- [Relationships & Eager Loading](./database/relationships.md)
+- [Using sqlc](./database/sqlc.md)
 - [Migrations & Schema Builder](./database/migrations.md)
 - [Factories & Seeding](./database/factories-and-seeding.md)
 
@@ -41,7 +38,7 @@ description: Complete feature-by-feature manual for Rapide — the full-stack, z
 - [Authentication & Email Verification](./security/authentication.md)
 - [Sanctum (Personal Access Tokens)](./security/sanctum.md)
 - [Socialite (OAuth2 Social Login)](./security/socialite.md)
-- [Authorization (Gates & Policies)](./security/authorization.md)
+- [Authorization](./security/authorization.md)
 - [Encryption, Signed URLs & Hashing](./security/encryption-and-hashing.md)
 - [Security & Production Hardening](./security/hardening.md)
 

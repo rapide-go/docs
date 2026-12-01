@@ -1,42 +1,30 @@
 ---
 title: Cache
-description: In-memory and SQL-backed cache stores with stampede-proof RememberCoalesced and clean facade helpers.
+description: Context-first *cache.Cache with Go 1.27 generic methods and singleflight stampede protection.
 ---
 
-# Cache (`cache/`)
+# Cache
 
-## Configuration (`.env`)
+`rapide/cache` provides an instance-based `*cache.Cache` backed by `Memory` or `SQLStore`, with Go 1.27 generic methods and built-in `singleflight` coalescing.
 
-```env
-CACHE_DRIVER=memory   # "memory" or "sql"
-CACHE_TTL=5m
-```
-
-## Basic Usage
+## Setup
 
 ```go
-cache.Put("settings:site", site, 10*time.Minute)
-
-if site, ok := cache.Get[SiteSettings]("settings:site"); ok {
-    // ...
-}
-
-cache.Forget("blog:posts:index")
-cache.Flush()
+appCache := cache.New(cache.NewMemory())
+// or persistent SQLite/SQL cache:
+sqlStore, err := cache.NewSQLStore(ctx, db.SQL())
+appCache := cache.New(sqlStore)
 ```
 
-## Remember & Stampede Protection
-
-`RememberCoalesced` uses Go singleflight so hundreds of concurrent misses only query the database once:
+## Usage
 
 ```go
-posts, err := cache.RememberCoalesced("blog:posts:index", 30*time.Second, func() ([]models.Post, error) {
-    return query.Query[models.Post]().Latest().Get()
+posts, err := h.Cache.Remember[[]models.Post](ctx, "blog:posts", 30*time.Second, func(ctx context.Context) ([]models.Post, error) {
+	return h.DB.All[models.Post](ctx, `SELECT * FROM posts`)
 })
-```
 
-## Named Stores
-
-```go
-sqlCache := cache.UseStore("sql")
+val, ok := h.Cache.Get[string](ctx, "greeting")
+_ = h.Cache.Put(ctx, "greeting", "hello", time.Minute)
+_ = h.Cache.Delete(ctx, "greeting")
+_ = h.Cache.Flush(ctx)
 ```

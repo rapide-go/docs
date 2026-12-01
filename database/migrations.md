@@ -1,46 +1,41 @@
 ---
-title: Migrations & Schema Builder
-description: Write dialect-aware reversible database migrations with Rapide Blueprint-style schema definitions.
+title: Migrations
+description: Explicit schema migrations with database/schema.Migrator.
 ---
 
-# Migrations & Schema Builder (`database/schema/`)
+# Migrations
 
-Generate a timestamped migration:
+Rapide’s `database/schema` provides a fluent, dialect-aware (`SQLite`, `Postgres`, `MySQL`) schema builder and `Migrator` without global `init()` registration.
 
-```bash
-rapide make:migration create_posts_table
-```
-
-## Writing a Migration
+## Defining a Migration
 
 ```go
 func CreatePostsTable() schema.Migration {
-    return schema.Migration{
-        Name: "20260101000002_create_posts_table",
-        Up: func(b *schema.Builder) error {
-            return b.Create("posts", func(t *schema.Table) {
-                t.ID()
-                t.ForeignID("user_id")
-                t.String("title")
-                t.String("slug").Unique()
-                t.Text("body")
-                t.Timestamps()
-            })
-        },
-        Down: func(b *schema.Builder) error {
-            return b.Drop("posts")
-        },
-    }
+	return schema.Migration{
+		Name: "20260101000002_create_posts_table",
+		Up: func(s *schema.Builder) error {
+			return s.Create("posts", func(t *schema.Table) {
+				t.ID()
+				t.ForeignID("user_id")
+				t.String("title")
+				t.String("slug").Unique()
+				t.Text("body")
+				t.Boolean("published").Default("1")
+				t.SoftDeletes()
+				t.Timestamps()
+			})
+		},
+		Down: func(s *schema.Builder) error {
+			return s.Drop("posts")
+		},
+	}
 }
 ```
 
-## Running Migrations
+## Running Migrations Explicitly
 
-```bash
-go run. migrate
-go run. migrate:status
-go run. migrate:rollback
-go run. migrate:fresh
+```go
+ran, err := schema.NewMigrator(db.SQL(), migrations.All()...).Up(ctx)
 ```
 
-All migrations registered in `database/migrations/registry.go` (`rapide.RegisterMigrations(All()...)`) also run automatically at app boot.
+For Postgres or MySQL, chain `.WithDialect(dialect.Postgres{})` or `.WithDialect(dialect.MySQL{})`.

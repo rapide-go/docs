@@ -1,44 +1,35 @@
 ---
-title: Sanctum (Personal Access Tokens)
-description: Issue revocable, SHA-256 hashed API tokens with fine-grained abilities and expiration.
+title: Sanctum (API Tokens)
+description: SQL-backed revocable personal access tokens with fine-grained abilities.
 ---
 
-# Personal Access Tokens (`auth/sanctum/`)
+# Sanctum (Personal Access Tokens)
 
-DB-backed, revocable bearer tokens (`id|secret`) where only the SHA-256 hash is stored in `personal_access_tokens`.
+`auth/sanctum` provides revocable, hashed personal access tokens backed by `*sql.DB`.
 
-## Issuing Tokens
-
-```go
-mgr, err := sanctum.NewManager(query.DB(), query.DefaultDialect)
-
-// Plaintext is returned once — show it to the user and never store it:
-plain, tok, err := mgr.CreateToken(
-    ctx,
-    "42",
-    "cli-deploy",
-    []string{"posts:read", "posts:write"},
-    30*24*time.Hour,
-)
-```
-
-## Protecting API Routes & Checking Abilities
+## Setup
 
 ```go
-api.Post("/posts", controllers.Blog.Store,
-    sanctum.Middleware(mgr, loadUser),
-    sanctum.RequireAbility("posts:write"),
-)
-
-// Inside a handler:
-if sanctum.TokenCan(c, "posts:delete") {
-    // ...
+tokens, err := sanctum.NewManager(db.SQL(), dialect.SQLite{})
+if err != nil {
+	return err
 }
 ```
 
-## Revoking Tokens
+## Issuing & Verifying Tokens
 
 ```go
-_ = mgr.Revoke(ctx, tok.ID)      // single token
-_ = mgr.RevokeAll(ctx, "42")     // all tokens for user 42
+plainText, tok, err := tokens.CreateToken(ctx, "42", "cli-token", []string{"posts:write"}, 30*24*time.Hour)
 ```
+
+## Middleware & Ability Checks
+
+```go
+authMW := sanctum.Middleware(tokens, func(ctx context.Context, userID string) (models.User, error) {
+	return db.One[models.User](ctx, `SELECT id, name, email FROM users WHERE id = ? LIMIT 1`, userID)
+})
+
+r.Post("/api/posts", h.Store, authMW, sanctum.RequireAbility("posts:write"))
+```
+
+Inside a handler, inspect the token via `sanctum.TokenFromContext(r.Context())` or `sanctum.TokenCan(r.Context(), "posts:write")`.

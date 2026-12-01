@@ -1,21 +1,17 @@
 ---
-title: Real-Time Broadcasting (SSE)
-description: In-process pub/sub channel hub and Server-Sent Events streaming with zero Pusher/Redis required.
+title: Broadcasting (SSE)
+description: In-process Server-Sent Events (SSE) pub/sub hub.
 ---
 
-# Broadcasting (`broadcasting/`)
+# Broadcasting (SSE)
 
-Rapide includes an in-process pub/sub `Hub` and SSE streaming handler:
+`rapide/broadcasting` provides an in-process `Hub` and a standard `http.HandlerFunc` SSE endpoint:
 
 ```go
-// Subscribe endpoint:
-r.Get("/events/{channel}", func(c *ctx.Ctx) error {
-    return broadcast.SSEHandler(c.Param("channel"))(c)
-})
+hub := broadcast.NewHub()
 
-// Publish from any controller, job, or observer:
-_ = broadcast.Publish("orders", "order.paid", map[string]any{
-    "order_id": 42,
-    "amount":   9900,
-})
+r.HandleHTTP(http.MethodGet, "/events/{channel}", broadcast.SSEHandler(hub, "announcements"))
+
+// Publish from any handler or background worker:
+_ = hub.PublishJSON("announcements", "post.created", map[string]any{"id": 1})
 ```

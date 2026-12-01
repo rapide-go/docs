@@ -1,6 +1,6 @@
 {
   "title": "Rapide Documentation",
-  "version": "1.0",
+  "version": "2.0",
   "sidebar": [
     {
       "text": "Getting Started",
@@ -15,16 +15,15 @@
     {
       "text": "Architecture",
       "items": [
-        { "text": "Service Container", "link": "/docs/architecture/container" },
-        { "text": "Service Providers", "link": "/docs/architecture/providers" },
-        { "text": "Application Lifecycle", "link": "/docs/architecture/lifecycle" }
+        { "text": "Dependency Injection", "link": "/docs/architecture/dependency-injection" },
+        { "text": "Server Lifecycle", "link": "/docs/architecture/lifecycle" }
       ]
     },
     {
       "text": "The Basics",
       "items": [
         { "text": "Routing", "link": "/docs/basics/routing" },
-        { "text": "Controllers", "link": "/docs/basics/controllers" },
+        { "text": "Handlers", "link": "/docs/basics/controllers" },
         { "text": "Middleware", "link": "/docs/basics/middleware" },
         { "text": "Requests & Validation", "link": "/docs/basics/requests-and-validation" },
         { "text": "Responses & Resources", "link": "/docs/basics/responses-and-resources" },
@@ -33,12 +32,10 @@
       ]
     },
     {
-      "text": "Database & ORM",
+      "text": "Database & SQL",
       "items": [
         { "text": "Getting Started", "link": "/docs/database/getting-started" },
-        { "text": "Models & Observers", "link": "/docs/database/models-and-observers" },
-        { "text": "Query Builder", "link": "/docs/database/query-builder" },
-        { "text": "Relationships & Eager Loading", "link": "/docs/database/relationships" },
+        { "text": "Using sqlc", "link": "/docs/database/sqlc" },
         { "text": "Migrations", "link": "/docs/database/migrations" },
         { "text": "Factories & Seeding", "link": "/docs/database/factories-and-seeding" }
       ]
@@ -49,7 +46,7 @@
         { "text": "Authentication", "link": "/docs/security/authentication" },
         { "text": "Sanctum (API Tokens)", "link": "/docs/security/sanctum" },
         { "text": "Socialite (OAuth2)", "link": "/docs/security/socialite" },
-        { "text": "Authorization (Gates)", "link": "/docs/security/authorization" },
+        { "text": "Authorization", "link": "/docs/security/authorization" },
         { "text": "Encryption & Hashing", "link": "/docs/security/encryption-and-hashing" },
         { "text": "Production Hardening", "link": "/docs/security/hardening" }
       ]

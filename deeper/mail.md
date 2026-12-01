@@ -1,35 +1,29 @@
 ---
 title: Mail
-description: Send transactional text, HTML, and attachment emails via SMTP, Resend, or Log drivers.
+description: Explicit mail.Mailer implementations for SMTP, Resend, LogDriver, and Memory.
 ---
 
-# Mail (`mail/`)
+# Mail
 
-## Configuration (`.env`)
-
-```env
-MAIL_MAILER=log    # "log", "smtp", or "resend"
-MAIL_HOST=127.0.0.1
-MAIL_PORT=1025
-MAIL_FROM_ADDRESS=hello@rapide.test
-RESEND_API_KEY=
-```
-
-## Sending & Queuing Mail
+`rapide/mail` defines a single `Mailer` interface:
 
 ```go
-msg := *mail.NewMessage().
-    SetFrom("hello@rapide.test").
-    AddTo("ada@rapide.test").
-    SetSubject("Welcome to Rapide").
-    SetText("Thanks for joining!").
-    SetHTML("<h1>Thanks for joining!</h1>")
-
-// Deliver immediately:
-err := mail.Send(ctx, msg)
-
-// Or dispatch onto the background queue:
-err = mail.Queue(msg)
+type Mailer interface {
+	Send(ctx context.Context, msg Message) error
+}
 ```
 
-SMTP automatically blocks CRLF header and envelope injection.
+## Drivers
+
+- `mail.LogDriver{Logger: logger}` — logs outbound messages in local development
+- `mail.NewMemory()` — captures messages in memory for tests
+- `mail.NewSMTP(...)` — standard SMTP delivery
+- `mail.NewResend(apiKey)` — Resend HTTP API
+
+```go
+err := mailer.Send(ctx, mail.Message{
+	To:      []string{"ada@example.com"},
+	Subject: "Welcome!",
+	Text:    "Thanks for joining.",
+})
+```

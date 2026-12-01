@@ -1,30 +1,26 @@
 ---
 title: File Storage
-description: OS-confined local disk storage (os.Root), in-memory test disks, and zero-dependency S3/R2/MinIO drivers.
+description: OS-confined local storage (os.Root) and S3/MinIO/R2 drivers via storage.Disk.
 ---
 
-# File Storage (`filesystem/`)
+# File Storage
 
-## Configuration (`.env`)
-
-```env
-FILESYSTEM_DISK=local
-FILESYSTEM_ROOT=storage/app
-S3_BUCKET=my-bucket
-S3_REGION=us-east-1
-S3_ENDPOINT=
-```
-
-## Basic Usage
+`rapide/filesystem` exposes a minimal `storage.Disk` interface (`Put`, `Get`, `Exists`, `Delete`) with explicit constructors:
 
 ```go
-err := storage.Put("reports/2026.csv", csvBytes)
-data, err := storage.Get("reports/2026.csv")
-exists := storage.Exists("reports/2026.csv")
-err = storage.Delete("reports/2026.csv")
+// Local filesystem confined with Go 1.24+ os.Root (prevents ../ and symlink escapes)
+disk := storage.NewLocal("storage/app")
 
-// Target a specific disk:
-err = storage.UseDisk("s3").Put("backups/db.sqlite", raw)
+// In-memory disk for tests
+mem := storage.NewMemory()
+
+// S3 / MinIO / R2
+s3 := storage.NewS3(storage.S3Config{...})
 ```
 
-`storage.Local` uses Go's `os.OpenRoot`, enforcing OS-level confinement against both `../` traversal and symlink escapes.
+```go
+if err := disk.Put("avatars/1.png", bytes); err != nil {
+	return err
+}
+data, err := disk.Get("avatars/1.png")
+```

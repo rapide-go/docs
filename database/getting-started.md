@@ -1,36 +1,57 @@
 ---
 title: Database Getting Started
-description: Configure SQLite, PostgreSQL, or MySQL connections with zero boilerplate using config/database.go and query.Provider.
+description: Context-first *database.DB with Go 1.27 generic query methods, transactions, streaming, and query hooks.
 ---
 
-# Database: Getting Started
+# Database Getting Started
 
-Rapide connects to **SQLite (pure-Go, zero CGO)**, **PostgreSQL**, or **MySQL** automatically from `config/database.go` and `.env`.
+`rapide/database` is a zero-dependency, `context.Context`-first wrapper around `database/sql` using Go 1.27 generic receiver methods.
 
-## Configuration (`.env`)
-
-```env
-DB_DRIVER=sqlite
-DB_DSN=storage/database.sqlite
-```
-
-When `database/migrations/` self-registers via `rapide.RegisterMigrations(All()...)`, `rapide.New(...)` automatically boots `query.Provider` — creating SQLite parent directories, enabling WAL mode + foreign keys + busy timeout, selecting the matching SQL dialect, running pending migrations, and closing the DB cleanly on shutdown.
-
-## Multiple Connections
+## Opening a Connection
 
 ```go
-query.RegisterDB("analytics", func() (*sql.DB, error) {
-    return sql.Open("postgres", os.Getenv("ANALYTICS_DSN"))
-})
+db, err := database.Open(ctx, cfg.DB,
+	database.WithQueryHook(watch.QueryHook()),
+)
+if err != nil {
+	return err
+}
+defer db.Close()
+```
 
-rows, err := query.QueryConnection[Metric]("analytics").Latest().Limit(100).Get()
+When `Driver` is `"sqlite"` or `"sqlite3"`, `Open` automatically enables `PRAGMA journal_mode=WAL`, `PRAGMA foreign_keys=ON`, and `PRAGMA busy_timeout=5000`.
+
+## Querying with Go 1.27 Generic Methods
+
+```go
+// Scan all matching rows into []Post
+posts, err := db.All[Post](ctx, `SELECT id, title, slug FROM posts WHERE deleted_at IS NULL`)
+
+// Scan a single row (returns sql.ErrNoRows if missing)
+post, err := db.One[Post](ctx, `SELECT id, title, slug FROM posts WHERE slug = ? LIMIT 1`, slug)
+
+// Stream rows lazily using Go 1.23+ iter.Seq2
+for post, err := range db.Iter[Post](ctx, `SELECT id, title FROM posts`) {
+	if err != nil {
+		return err
+	}
+	// process post
+}
+
+// Execute statements
+res, err := db.Exec(ctx, `UPDATE posts SET published = ? WHERE id = ?`, true, id)
 ```
 
 ## Transactions
 
+`db.Tx` rolls back automatically on any returned error or panic:
+
 ```go
-err := query.Transaction(ctx, func(tx *sql.Tx) error {
-    _, err := query.QueryOn[models.Post](tx).Create(post)
-    return err
+err := db.Tx(ctx, func(tx *database.Tx) error {
+	if _, err := tx.Exec(ctx, `INSERT INTO posts ...`, ...); err != nil {
+		return err
+	}
+	_, err := tx.Exec(ctx, `UPDATE users SET post_count = post_count + 1 WHERE id = ?`, userID)
+	return err
 })
 ```

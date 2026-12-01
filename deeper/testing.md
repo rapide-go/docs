@@ -1,47 +1,31 @@
 ---
 title: Testing & Fakes
-description: Fluent HTTP feature testing with testkit, ActingAs, Go 1.27 resp.Decode[T](), FakeMail, and Clock time travel.
+description: Parallel-safe integration tests with testkit, isolated in-memory SQLite, and FakeMailer.
 ---
 
-# Testing & Fakes (`testing/`)
+# Testing & Fakes
 
-## Fluent HTTP Feature Tests
+Because Rapide has zero global state, every test can run with `t.Parallel()` using an isolated `bootstrap.NewApp` or `rapide.NewRouter()`.
 
 ```go
-func TestAPIRoutes(t *testing.T) {
-    r := router.New()
-    routes.RegisterAPI(r)
+func TestAPIRoutesWithIsolatedApp(t *testing.T) {
+	t.Parallel()
 
-    testkit.New(t, r).Get("/api/me").AssertUnauthorized()
+	cfg := config.AppConfig{
+		APIToken: "secret-dev-token",
+		DB:       database.Config{Driver: "sqlite", DSN: ":memory:"},
+	}
+	_, r, err := bootstrap.NewApp(t.Context(), cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
 
-    resp := testkit.New(t, r).
-        ActingAs(models.User{Name: "Ada", Email: "ada@rapide.test"}).
-        Get("/api/me").
-        AssertOk().
-        AssertJSON(map[string]any{"name": "Ada"})
-
-    user := resp.Decode[models.User]()
-    if user.Email != "ada@rapide.test" {
-        t.Fatalf("unexpected user: %+v", user)
-    }
+	testkit.New(t, r).Get("/up").AssertOk()
+	testkit.New(t, r).
+		WithBearerToken("secret-dev-token").
+		Get("/api/me").
+		AssertOk()
 }
 ```
 
-## Container-Backed Fakes & Time Travel
-
-```go
-// Captures mail.Send(...) in memory and auto-restores on t.Cleanup:
-fm := testkit.FakeMail(t)
-fm.AssertNothingSent(t)
-// ... trigger email ...
-fm.AssertSentCount(t, 1)
-
-// Freeze and travel time:
-clk := testkit.NewClock()
-clk.Freeze(time.Date(2026, 6, 1, 9, 0, 0, 0, time.UTC))
-clk.Travel(24 * time.Hour)
-
-// Override config keys cleanly:
-restore := config.Fake("app.debug", false)
-defer restore()
-```
+Use `testkit.NewFakeMailer()` and `testkit.NewClock()` for isolated mail and time assertions.

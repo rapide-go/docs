@@ -1,34 +1,29 @@
 ---
 title: Deployment
-description: Compile zero-CGO single binaries and deploy with zero downtime using rapide build and rapide deploy.
+description: Building and deploying Rapide as a single self-contained binary.
 ---
 
 # Deployment
 
-## Build a Single Production Binary
+Rapide compiles your Go backend, SQL migrations, and embedded Vite assets (`embed.FS`) into a single binary.
+
+## Build Production Assets & Binary
 
 ```bash
-rapide build --os linux --arch amd64
+cd starter
+npm run build
+CGO_ENABLED=0 go build -ldflags="-s -w" -o app .
 ```
 
-Produces a stripped, zero-CGO static binary containing your Go server, migrations, queue workers, scheduler, and embedded Vite frontend assets.
+## Production Environment
 
-## Scaffold Production Infrastructure
-
-```bash
-rapide deploy:init
+```env
+APP_ENV=production
+APP_DEBUG=false
+APP_ADDR=:8080
+DB_DRIVER=sqlite
+DB_DSN=/var/lib/app/database.sqlite
+LOG_CHANNEL=json
 ```
 
-Generates:
-- `Dockerfile` (minimal multi-stage container)
-- `Caddyfile` (automatic HTTPS reverse proxy)
-- `systemd` unit file
-- `deploy.json`
-
-## Zero-Downtime SSH Deploy
-
-```bash
-rapide deploy
-```
-
-Uploads the compiled binary, switches atomically, and verifies `/up` health before completing.
+`rapide.Server` handles `SIGINT` / `SIGTERM` graceful shutdown and drains active HTTP connections and background workers cleanly.

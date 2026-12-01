@@ -1,49 +1,34 @@
 ---
 title: Views & Vite
-description: Render Blade-style HTML templates with components, slots, AttrBag, and seamless Vite dev/prod asset loading.
+description: HTML templates, typed views, pure Go HTML nodes, Datastar SSE, and Vite asset serving.
 ---
 
-# Views & Vite (`view/`)
+# Views & Vite
 
-## Blade-Style HTML Templates
-
-Rapide's `view/` engine wraps Go's `html/template` with nested folders, `<x-card>` components, `@props`, `AttrBag` (`MergeClass`), View Composers, namespaces, and buffer pooling:
+## HTML Templates (`view`)
 
 ```go
-engine, err := view.New(view.Config{
-    FS:      resources.ViewsFS,
-    Pattern: "views",
-    Reload:  config.Get("app.debug", false),
-})
-```
-
-```go
-return view.Render(c, "blog_index.html", map[string]any{
-    "Title": "Latest Posts",
-    "Posts": posts,
-})
-```
-
-## Vite Asset Integration (`view/vite.go`)
-
-Automatically switches between the Vite dev server (`public/hot`) and embedded hashed production builds (`public/build/manifest.json`):
-
-```go
-// In public/embed.go (auto-registered with rapide.New):
-//go:embed all:build
-var BuildFS embed.FS
-
-func init() {
-    rapide.RegisterAssets(BuildFS, "build")
+eng, err := view.NewFromFS(viewsFS, "views")
+if err != nil {
+	return err
 }
+
+// In handler:
+return eng.Render(w, r, "home.html", map[string]any{"Heading": "Hello"})
 ```
 
-Emit tags in your layout via `view.ViteTags("resources/js/app.js")`.
-
-## Pure Go HTML Fragments (`http/html/`)
+For compile-time checked data structs:
 
 ```go
-r.Get("/badge", html.Page(func(c *ctx.Ctx) (html.Node, error) {
-    return html.El("span", html.Attr("class", "badge"), html.Text("Live")), nil
-}))
+var HomeView = view.Define[HomeData]("home.html")
+return HomeView.Render(eng, w, r, HomeData{Heading: "Hello"})
 ```
+
+## Pure Go HTML & Datastar (`http/html`, `http/datastar`)
+
+- `html.Page(func(r *http.Request) (html.Node, error))` adapts pure Go `html.Node` trees into `rapide.HandlerFunc`.
+- `datastar.Action[S](func(w, r, sse, signals) error)` streams DOM morphs and signal updates over SSE.
+
+## Vite Production Assets
+
+Embed `public/build` in `embed.FS` and serve it with `r.Static("/build/", buildFS)`.

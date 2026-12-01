@@ -1,53 +1,40 @@
 ---
 title: Queues, Chains & Batches
-description: In-process goroutine worker pools, persistent SQL queues with failed_jobs, delayed jobs, chains, and batches.
+description: In-process goroutine worker pools and persistent SQL-backed queues.
 ---
 
-# Queues (`queue/`)
+# Queues
 
-## Dispatching Background Jobs
+Rapide runs background jobs in-process—no external Redis or Supervisor required.
+
+## In-Memory Worker Pool
 
 ```go
-type SendWelcomeEmail struct {
-    Email string
-    Name  string
-}
+pool := queue.NewPool(4, 256)
 
-func (j SendWelcomeEmail) Handle(ctx context.Context) error {
-    return mail.Send(ctx, *mail.NewMessage().AddTo(j.Email).SetSubject("Welcome, "+j.Name))
-}
+// Start & stop cleanly via rapide.Server:
+srv := rapide.NewServer(cfg.Server, r,
+	rapide.WithBackground("queue", func(ctx context.Context) error {
+		pool.Start(ctx)
+		<-ctx.Done()
+		return pool.Stop(context.Background())
+	}),
+)
 
-// Dispatch immediately or after a delay:
-_ = queue.Dispatch(SendWelcomeEmail{Email: "ada@rapide.test", Name: "Ada"})
-queue.DispatchAfter(5*time.Minute, SendWelcomeEmail{Email: "ada@rapide.test", Name: "Ada"})
+// Dispatch a job:
+_ = pool.Push(queue.JobFunc(func(ctx context.Context) error {
+	return mailer.Send(ctx, msg)
+}))
 ```
 
-## Persistent SQL Queue & `failed_jobs` (`queue/sql.go`)
-
-Survives binary restarts with zero Redis:
+## Persistent SQL Queue (`queue.SQLStore`)
 
 ```go
-store, _ := queue.NewSQLStore(query.DB(), query.DefaultDialect)
-
-store.Handle("send_invoice", func(ctx context.Context, p InvoicePayload) error {
-    return sendInvoice(ctx, p.OrderID)
+qStore, err := queue.NewSQLStore(db.SQL(), dialect.SQLite{})
+qStore.Handle("send_welcome", func(ctx context.Context, p WelcomePayload) error {
+	return mailer.Send(ctx, ...)
 })
-
-_ = store.Push(ctx, "default", "send_invoice", InvoicePayload{OrderID: 42}, 3)
-_ = store.PushAfter(ctx, 10*time.Minute, "default", "send_invoice", InvoicePayload{OrderID: 43}, 3)
-
-// Inspect & retry permanently failed jobs:
-failed, _ := store.FailedJobs(ctx)
-_ = store.RetryFailed(ctx, failed[0].ID)
+_ = qStore.Push(ctx, "default", "send_welcome", WelcomePayload{UserID: 1}, 3)
 ```
 
-## Job Chains & Batches (`queue/bus.go`)
-
-```go
-chain := queue.NewChain(step1, step2, step3).Catch(onErr)
-
-batch := queue.NewBatch(jobA, jobB, jobC).
-    Then(func() { slog.Info("all succeeded") }).
-    Catch(onErr).
-    Finally(func() { slog.Info("done") })
-```
+Run `qStore.RunWorker(ctx, "default", 250*time.Millisecond)` via `rapide.WithBackground`.

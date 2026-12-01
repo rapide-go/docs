@@ -1,41 +1,25 @@
 ---
-title: Encryption, Signed URLs & Password Hashing
-description: AES-256-GCM authenticated encryption, HMAC-SHA256 signed URLs, and OWASP PBKDF2 password hashing.
+title: Encryption & Hashing
+description: AES-256-GCM encryption, HMAC-SHA256 signed URLs, and bcrypt password hashing.
 ---
 
 # Encryption & Hashing
 
-## Password Hashing (`hashing/`)
-
-Uses Go's stdlib `crypto/pbkdf2` (PBKDF2-HMAC-SHA256, 210,000 OWASP iterations, bounded iteration check, constant-time comparison):
+## Hashing (`rapide/hashing`)
 
 ```go
-hashed, err := hash.Make(plainPassword)
-
-if hash.Check(plainPassword, user.PasswordHash) {
-    if hash.NeedsRehash(user.PasswordHash) {
-        // Transparently upgrade stored hash
-        upgraded, _ := hash.Make(plainPassword)
-        updatePasswordHash(user.ID, upgraded)
-    }
-}
+hashStr, err := hash.Make(plainPassword)
+ok := hash.Check(plainPassword, hashStr)
 ```
 
-## Authenticated Encryption (`encryption/`)
-
-AES-256-GCM with random per-message nonces:
+## Encryption & Signed URLs (`rapide/encryption`)
 
 ```go
-key, _ := crypt.GenerateKey()
-enc, _ := crypt.NewEncrypter(key)
+cipherText, err := crypt.EncryptString("secret", appKey)
+plainText, err := crypt.DecryptString(cipherText, appKey)
 
-cipherText, err := enc.Encrypt([]byte("sensitive-secret"))
-plainText, err := enc.Decrypt(cipherText)
+signedURL, err := crypt.SignURL("https://example.com/download/1", appKey, 15*time.Minute)
+err = crypt.VerifyURL(signedURL, appKey)
 ```
 
-## Signed URLs (`encryption/signed.go`)
-
-```go
-signed, err := crypt.SignURL("https://app.test/unsubscribe/42", appKey, 24*time.Hour)
-err = crypt.VerifyURL(signed, appKey)
-```
+Use `middleware.Signed(appKey)` to protect routes that require valid signed URLs.

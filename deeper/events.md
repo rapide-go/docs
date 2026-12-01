@@ -1,31 +1,20 @@
 ---
-title: Events & Listeners
-description: Type-safe generic event dispatching and listeners with zero string event names.
+title: Events
+description: Type-safe in-process event bus and multi-channel notifications.
 ---
 
-# Events (`events/`)
+# Events & Notifications
 
-Define plain Go structs for domain events:
-
-```go
-type UserRegistered struct {
-    User models.User
-}
-```
-
-Register listeners in `app/providers/app_provider.go`:
+## Typed Event Bus (`rapide/events`)
 
 ```go
-events.Listen(func(e appevents.UserRegistered) {
-    _ = queue.Dispatch(jobs.SendWelcomeEmail{
-        Email: e.User.Email,
-        Name:  e.User.Name,
-    })
+bus := events.NewBus()
+bus.Listen(func(e UserRegistered) {
+	// handle event
 })
+bus.Dispatch(UserRegistered{UserID: 42})
 ```
 
-Dispatch anywhere:
+## Multi-Channel Notifications (`rapide/notifications`)
 
-```go
-events.Dispatch(appevents.UserRegistered{User: user})
-```
+Wire `notify.NewDispatcher(mailer, hub, notifStore)` explicitly and call `dispatcher.Send(ctx, recipient, notification)`.

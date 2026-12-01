@@ -1,36 +1,20 @@
 ---
 title: Rapide CLI
-description: Scaffold code, run hot-reload dev servers, manage migrations, and deploy single binaries with the Rapide CLI.
+description: Scaffolding and developer tooling via cmd/rapide.
 ---
 
-# Rapide CLI (`rapide`)
+# Rapide CLI
 
-## Global Scaffolding & Deploy Commands
+The `rapide` CLI lives in `rapide/cmd/rapide`:
 
-| Command | Description |
-| :--- | :--- |
-| `rapide new <name>` | Scaffold a new Rapide application |
-| `rapide dev` / `rapide serve` | Run with built-in zero-dependency hot reloading |
-| `rapide key:generate` | Generate a cryptographically random `APP_KEY` in `.env` |
-| `rapide make:model Post [-m] [-c]` | Generate model (+ optional migration & controller) |
-| `rapide make:controller Post` | Generate pointer-receiver controller + `var Post = &PostController{}` |
-| `rapide make:migration <name>` | Generate a timestamped reversible migration |
-| `rapide make:provider <Name>` | Generate a service provider |
-| `rapide make:job <Name>` | Generate a typed `queue.Job` |
-| `rapide add <module>` | Install a Go package and auto-discover `rapide.json` providers |
-| `rapide build [--os linux --arch amd64]` | Build a stripped, zero-CGO production binary |
-| `rapide deploy:init` | Scaffold `Dockerfile`, `Caddyfile`, systemd unit, and `deploy.json` |
-| `rapide deploy` | Zero-downtime SSH single-binary deploy with `/up` health check |
+```bash
+go install github.com/rapide-go/rapide/cmd/rapide@latest
+```
 
-## App-Local Commands (`go run . <cmd>`)
+## Common Commands
 
-| Command | Description |
-| :--- | :--- |
-| `serve` | Start HTTP server, queue workers & scheduler |
-| `route:list` | Print all registered HTTP routes & names |
-| `migrate` / `migrate:status` | Apply pending migrations or inspect status |
-| `migrate:rollback` / `migrate:fresh` | Roll back last batch or reset & re-migrate |
-| `queue:work` | Run background workers standalone |
-| `schedule:list` / `schedule:work` | Inspect or run scheduled tasks |
-| `cache:clear` | Flush the active cache store |
-| `gen:ts [dir]` | Generate TypeScript `types.ts`, `routes.ts`, and `live.ts` bindings |
+- `rapide new <name>` — Scaffold a new Rapide project
+- `rapide dev` / `rapide serve` — Run the development server
+- `rapide watch` — Open/tail Watch observability
+- `rapide deploy` — Build a single production binary
+- `rapide got` — Compile `.got` templates ahead of time

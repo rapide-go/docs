@@ -1,77 +1,39 @@
 ---
-title: Responses, API Resources & OpenAPI
-description: Return JSON, HTML, redirects, SSE streams, fluent JsonResources, and auto-generated OpenAPI 3.1 docs.
+title: Responses & Resources
+description: JSON/HTML/Text response helpers, API resource transformers, OpenAPI 3.1, and TypeScript codegen.
 ---
 
-# Responses, API Resources & OpenAPI
+# Responses & Resources
 
-## Response Helpers (`http/ctx/`)
-
-```go
-return c.Status(201).JSON(post)
-return c.Text("ok")
-return c.HTML(htmlBytes)
-return c.NoContent()
-return ctx.NotFound("post not found")
-return ctx.Unauthorized("invalid credentials")
-return ctx.Forbidden("not allowed")
-```
-
-## API Resources (`http/resource/`)
-
-Shape JSON responses cleanly without exposing internal fields (like `PasswordHash`):
+## Response Helpers
 
 ```go
-type UserResource struct {
-    ID    int64   `json:"id"`
-    Name  string  `json:"name"`
-    Badge *string `json:"badge,omitempty"`
-}
-
-func toUserResource(u models.User) UserResource {
-    return UserResource{
-        ID:    u.ID,
-        Name:  u.Name,
-        Badge: resource.When(u.IsAdmin, "admin"),
-    }
-}
-
-// Single item: {"data": {...}}
-item := resource.Make(user, toUserResource)
-
-// Collection: {"data": [...]}
-list := resource.Collection(users, toUserResource)
-
-// Paginated: {"data": [...], "meta": {"total":..., "current_page":...}}
-paged := resource.FromPage(page, toUserResource)
+return rapide.JSON(w, http.StatusOK, payload)
+return rapide.Text(w, http.StatusOK, "pong")
+return rapide.HTML(w, http.StatusOK, "<h1>Hello</h1>")
+return rapide.NoContent(w)
+return rapide.Redirect(w, r, "/dashboard")
 ```
 
-## Automatic OpenAPI 3.1 (`http/openapi/`)
-
-Enable in `bootstrap/app.go` with `rapide.WithOpenAPI("My API", "1.0.0")`. Every `GetTyped` / `PostTyped` / `PutTyped` / `PatchTyped` / `DeleteTyped` route automatically publishes its request/response JSON schemas at `/docs`.
-
-## TypeScript & Typed Route Codegen (`http/typegen/`)
-
-Generate strongly-typed frontend bindings (`types.ts`, `routes.ts`, and `live.ts`) directly from your Go routes and request/response structs:
+## Structured Errors
 
 ```go
-// Auto-regenerate on dev boot in bootstrap/app.go:
-rapide.WithTypeGen() // defaults to resources/js/rapide
+return rapide.ErrNotFound
+return rapide.Abort(http.StatusForbidden, "cannot edit post")
+return rapide.ValidationError(map[string]string{"email": "invalid"})
 ```
 
-Or generate manually via the Rapide CLI:
+## API Resource Transformers (`http/resource`)
 
-```bash
-go run. gen:ts
+```go
+dto := resource.Make(user, toUserDTO)
+list := resource.Collection(users, toUserDTO)
+page := resource.FromPage(users, resource.PageMeta{Total: 42, PerPage: 15, CurrentPage: 1, LastPage: 3}, toUserDTO)
 ```
 
-Use the generated typed helpers in TypeScript/Svelte/React/Vue:
+## OpenAPI 3.1 & TypeScript Codegen
 
-```ts
-import { routes } from './rapide/routes';
-
-const url = routes['blog.show'].url({ slug: 'hello-world' });
-const user = await routes['users.store'].call({ name: 'Ada', email: 'ada@example.com' });
+```go
+openapi.Mount(r, "My API", "1.0.0")               // mounts /openapi.json and /docs
+_ = typegen.Generate(r, "resources/js/rapide")   // emits types.ts and routes.ts
 ```
-
-Generated `call(...)` helpers send `credentials: 'same-origin'` and automatically forward `X-CSRF-TOKEN` when `<meta name="csrf-token">` is present.

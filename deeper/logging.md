@@ -1,22 +1,18 @@
 ---
 title: Logging
-description: Structured slog logging with text, JSON, file, daily rotation, and stack channels.
+description: Structured logging with log/slog, daily rotation, and Go 1.26 slog.NewMultiHandler.
 ---
 
-# Logging (`log/`)
+# Logging
 
-## Configuration (`.env`)
-
-```env
-LOG_CHANNEL=text   # "text", "json", "file", "daily", or "stack"
-LOG_LEVEL=info     # "debug", "info", "warn", "error"
-LOG_PATH=storage/logs/rapide.log
-```
-
-## Logging with Request Context
-
-`middleware.RequestID()` attaches a request-scoped `slog.Logger` containing `request_id`:
+`rapide/log` returns a standard `*slog.Logger` and an optional `io.Closer` (for file/daily channels), fanning out to extra handlers via Go 1.26’s `slog.NewMultiHandler`:
 
 ```go
-middleware.LoggerFrom(c).Info("order created", "order_id", order.ID)
+logger, logCloser, err := applog.New(cfg.Log, watch.LogHandler())
+if err != nil {
+	return err
+}
+defer logCloser.Close()
 ```
+
+Supported `LOG_CHANNEL` values: `text`, `json`, `file`, `daily`, `stack`.

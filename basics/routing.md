@@ -1,53 +1,46 @@
 ---
 title: Routing
-description: Define web and API routes, route groups, Go 1.27 typed handlers, RESTful resources, and named/signed URLs.
+description: Go 1.22+ ServeMux routing with groups, standard http.Handler middleware, named URLs, and typed JSON handlers.
 ---
 
-# Routing (`routing/`)
+# Routing
 
-Built on Go's enhanced `net/http.ServeMux` (`GET /posts/{slug}`), adding groups, middleware pipelines, named routes, URL generation, and Go 1.27 generic typed handlers.
+`rapide.Router` wraps Go’s enhanced `net/http.ServeMux` with route groups, standard `func(http.Handler) http.Handler` middleware, error-returning handlers, and reverse URL generation.
 
 ## Basic Routes
 
 ```go
-r.Get("/", controllers.Blog.Index).SetName("blog.index")
-r.Post("/posts", controllers.Blog.Store).SetName("blog.store")
-r.Get("/posts/{slug}", controllers.Blog.Show).SetName("blog.show")
-r.Post("/posts/{id}/delete", controllers.Blog.Destroy, webAuth).SetName("blog.destroy")
+r := rapide.NewRouter(rapide.WithRouterLogger(logger))
+
+r.Get("/{$}", homeHandler).Name("home")
+r.Get("/posts/{slug}", blog.Show).Name("blog.show")
+r.Post("/posts", blog.Store, webAuth).Name("blog.store")
+r.Delete("/posts/{id}", blog.Destroy, webAuth).Name("blog.destroy")
 ```
 
-## Route Groups & Middleware
+> Note: Use `/{$}` for an exact root match so `/` does not act as a catch-all.
+
+## Route Groups
 
 ```go
-r.Group("/api", func(api *router.Router) {
-    api.Use(middleware.Throttle(60, time.Minute))
-
-    api.GetTyped("/users", controllers.Users.Index).SetName("users.index")
-    api.PostTyped("/users", controllers.Users.Store).SetName("users.store")
-    api.DeleteTyped("/users/{id}", controllers.Users.Destroy).SetName("users.destroy")
+r.Group("/api", func(api *rapide.Router) {
+	api.Use(apiMiddleware)
+	api.Get("/users", users.Index).Name("api.users.index")
+	rapide.RegisterJSON(api, http.MethodPost, "/users", users.Store).Name("api.users.store")
 })
 ```
 
-## RESTful Resources
+## Typed JSON Handlers (`RegisterJSON`)
 
-Register all 5 conventional REST endpoints (`index`, `store`, `show`, `update`, `destroy`) in one line:
+`rapide.RegisterJSON` decodes JSON with `encoding/json/v2` (`RejectUnknownMembers(true)`), calls your pure `func(context.Context, Req) (Res, error)` function, encodes `Res` as JSON, and records `InType`/`OutType` for OpenAPI & TypeGen:
 
 ```go
-r.Resource("/posts", controllers.Blog)
+rapide.RegisterJSON(api, http.MethodPost, "/users", users.Store).Name("api.users.store")
 ```
 
-## Named & Signed URL Generation
+## Named Routes & Static Assets
 
 ```go
-// Substitutes {slug} and {id}; extra keys become sorted query params:
-url, err := r.URL("posts.show", map[string]any{
-    "slug": "hello-rapide",
-    "page": 2,
-})
-// => "/posts/hello-rapide?page=2"
-
-// Temporary HMAC-SHA256 signed URL:
-signed, err := r.SignedURL("https://app.example.com", "posts.show", appKey, time.Hour, map[string]any{
-    "slug": "hello-rapide",
-})
+url, ok := r.URL("blog.show", "slug", "hello-world") // "/posts/hello-world"
+r.Static("/build/", buildFS)                          // serves embedded fs.FS
 ```
